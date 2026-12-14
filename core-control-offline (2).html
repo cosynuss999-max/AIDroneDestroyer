@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>CENTRAL CORE MAIN CONTROL</title>
+<meta name="claude:search" content="Film prop control panel in Matrix style: falling green character rain, a large red master shutdown button, switch banks, LEDs, gauges and a fake loading sequence that ends in an all units offline message. Works fullscreen on iPad. Looks like a retro cockpit or terminal, similar to The Matrix.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--g:#2cff5a;--gm:#18a83c;--gd:#0b4a1a;--r:#ff2a1a;--a:#ffb000;--bg:rgba(0,10,2,.8);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+#start,#ld,#big,.fb,.s,#fsb{cursor:pointer}
+body{-webkit-touch-callout:none;overscroll-behavior:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{height:100%;margin:0;background:#000;color:var(--g);font:12px Menlo,'Courier New',monospace;overflow:hidden;touch-action:manipulation;text-shadow:0 0 4px rgba(44,255,90,.5)}
+#rain{position:fixed;inset:0;z-index:0}
+#crt{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7) 100%);animation:fl 5s infinite}
+@keyframes fl{0%,92%,100%{opacity:1}93%{opacity:.8}95%{opacity:1}97%{opacity:.85}}
+#ui{position:relative;z-index:1;height:100%;display:grid;gap:8px;padding:8px;grid-template-columns:27% minmax(0,1fr) 27%;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"h h h" "l c r" "f f f"}
+@media(max-aspect-ratio:1/1){#ui{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr) auto;grid-template-areas:"h h" "c c" "l r" "f f"}}
+.panel{background:var(--bg);border:1px solid var(--gm);padding:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:inset 0 0 14px rgba(24,168,60,.18)}
+h3{margin:6px 0 4px;font:400 12px Menlo,'Courier New',monospace;color:var(--gm);border-bottom:1px solid var(--gd);letter-spacing:.12em}
+h3:first-child{margin-top:0}
+#h{grid-area:h;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 10px;font:20px Menlo,'Courier New',monospace;letter-spacing:.08em}
+#h small{font:11px Menlo,'Courier New',monospace;color:var(--gm);letter-spacing:.05em}
+#fsb{background:none;border:1px solid var(--gm);color:var(--g);font:11px Menlo,'Courier New',monospace;padding:4px 8px}
+#l{grid-area:l}#r{grid-area:r}#f{grid-area:f;display:flex;gap:6px;justify-content:space-between}
+#sws{display:grid;grid-template-columns:repeat(8,1fr);gap:5px 3px}
+.s{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--gm);text-align:center;line-height:1}
+.sw{width:20px;height:32px;border:1px solid var(--gm);background:#010a02;position:relative}
+.sw::after{content:"";position:absolute;left:3px;right:3px;height:12px;bottom:3px;background:var(--gd);border:1px solid var(--gm);transition:.12s}
+.sw.on::after{bottom:15px;background:var(--g);box-shadow:0 0 6px var(--g)}
+#leds{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;padding:2px 0}
+.led{aspect-ratio:1;border-radius:50%;background:#031205;border:1px solid var(--gd)}
+.led.g{background:var(--g);box-shadow:0 0 6px var(--g)}.led.a{background:var(--a);box-shadow:0 0 6px var(--a)}.led.r{background:var(--r);box-shadow:0 0 6px var(--r)}
+#log{flex:1;min-height:0;overflow:hidden;font-size:10px;line-height:1.35;color:var(--gm);white-space:nowrap}
+#log .w{color:var(--a)}#log .e{color:var(--r)}
+#c{grid-area:c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.plate{position:relative;padding:24px 36px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;border:1px solid var(--gm);background:radial-gradient(circle at 10px 10px,#3b5a40 0 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 10px) 10px,#3b5a40 0 3px,transparent 3.5px),radial-gradient(circle at 10px calc(100% - 10px),#3b5a40 0 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#3b5a40 0 3px,transparent 3.5px),rgba(0,10,2,.85)}
+.cap{font:15px Menlo,'Courier New',monospace;letter-spacing:.3em}.cap2{font-size:10px;color:var(--gm);letter-spacing:.2em}
+#big{width:min(40vh,30vw);aspect-ratio:1;border-radius:50%;border:0;padding:0;position:relative;cursor:pointer;background:radial-gradient(circle at 50% 30%,#8a8a8a,#2c2c2c 70%);box-shadow:0 0 0 3px #000,0 4px 0 3px #111}
+#big::before{content:"";position:absolute;inset:7%;border-radius:50%;background:#000}
+#big i{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 50% 32%,#ff7466 0,#ff2a1a 38%,#cf1000 82%,#9a0700);box-shadow:inset 0 0 0 4px rgba(255,150,130,.3),inset 0 -12px 26px rgba(80,0,0,.55),0 7px 0 #5e0400,0 0 30px rgba(255,40,20,.45);transition:transform .06s,box-shadow .06s;animation:pu 2.4s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:inset 0 0 0 4px rgba(255,150,130,.3),inset 0 -12px 26px rgba(80,0,0,.55),0 7px 0 #5e0400,0 0 55px rgba(255,40,20,.75)}}
+#big:active i,#big.dn i{transform:translateY(6px);box-shadow:inset 0 0 0 4px rgba(255,150,130,.3),inset 0 -8px 20px rgba(80,0,0,.6),0 1px 0 #5e0400;animation:none}
+#st{font-size:11px;color:var(--gm);width:min(92%,300px);background:var(--bg);padding:4px 10px;border:1px solid var(--gd)}
+canvas.sc{width:100%;height:70px;border:1px solid var(--gd);background:#010a02}
+#bars{display:flex;gap:3px;height:54px;align-items:flex-end;border:1px solid var(--gd);padding:2px;background:#010a02}
+#bars b{flex:1;background:var(--gm);height:20%;transition:height .25s}
+#dials{display:flex;justify-content:space-around;gap:4px}#dials div{text-align:center;font-size:9px;color:var(--gm)}
+#dials canvas{width:100%;max-width:72px;aspect-ratio:1}
+.ro{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:11px}.ro span:nth-child(odd){color:var(--gm)}.ro span:nth-child(even){text-align:right}
+.fb{flex:1;min-width:0;background:#010a02;border:1px solid var(--gm);color:var(--g);font:10px Menlo,'Courier New',monospace;padding:9px 2px;position:relative}
+.fb::before{content:"";position:absolute;left:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--gd)}
+.fb.lit{background:#06300f}.fb.lit::before{background:var(--g);box-shadow:0 0 6px var(--g)}.fb:active{background:#0b6a22}
+#ld,#start{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,6,1,.9);text-align:center;padding:20px}
+#start{z-index:60;display:flex;background:#000;font:26px Menlo,'Courier New',monospace;letter-spacing:.15em;animation:bl 1.4s steps(2) infinite}
+@keyframes bl{50%{opacity:.55}}
+#ld.on{display:flex}
+#ld .t{font:34px Menlo,'Courier New',monospace;letter-spacing:.12em}
+.bar{width:min(80vw,640px);height:26px;border:2px solid var(--g);padding:2px}
+.bar b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--g) 0 9px,transparent 9px 12px)}
+#pc{font:48px Menlo,'Courier New',monospace}
+#ll{width:min(80vw,640px);height:150px;overflow:hidden;text-align:left;font-size:11px;line-height:1.4;color:var(--gm);border:1px solid var(--gd);padding:6px;display:flex;flex-direction:column;justify-content:flex-end}
+#fin{display:none;flex-direction:column;gap:12px;align-items:center}
+#fin .big{font:clamp(44px,9vw,110px)/1 Menlo,'Courier New',monospace;letter-spacing:.12em;color:#eaffee;text-shadow:0 0 12px var(--g),0 0 40px var(--g);animation:bl 1s steps(2) infinite}
+#fin .sub{font:22px Menlo,'Courier New',monospace;letter-spacing:.15em}
+#l,#r,#f{transition:filter 2.5s,opacity 2.5s}.dead #l,.dead #r,.dead #f{filter:grayscale(1);opacity:.5}
+.dead .led{background:#031205!important;box-shadow:none!important}
+.dead .sw{opacity:.35}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="ui">
+ <header id="h" class="panel" style="flex-direction:row">
+  <div>CENTRAL CORE MAIN CONTROL<br><small id="ses">SESSION 0x00000000 &nbsp; AUTH LEVEL 9</small></div>
+  <div style="text-align:right"><span id="clk">00:00:00</span><br><small>UPTIME <span id="up">0000:00:00</span> <button id="fsb">FULLSCREEN</button></small></div>
+ </header>
+ <section id="l" class="panel">
+  <h3>SECTOR RELAY BANK</h3><div id="sws"></div>
+  <h3>SUBSYSTEM STATUS</h3><div id="leds"></div>
+  <h3>EVENT LOG</h3><div id="log"></div>
+ </section>
+ <main id="c">
+  <div class="plate">
+   <div class="cap">MASTER SHUTDOWN</div>
+   <button id="big" aria-label="Master shutdown"><i></i></button>
+   <div class="cap2">NODES 0001-9999</div>
+  </div>
+  <div id="st" class="ro"><span>CORE LINK</span><span id="s1">ACTIVE</span><span>SHUTDOWN KEY</span><span id="s2">ARMED</span></div>
+ </main>
+ <section id="r" class="panel">
+  <h3>UPLINK SIGNAL</h3><canvas id="scope" class="sc" width="300" height="70"></canvas>
+  <h3>NODE LOAD</h3><div id="bars"></div>
+  <h3>PRIMARY GAUGES</h3><div id="dials"></div>
+  <h3>TELEMETRY</h3>
+  <div class="ro"><span>UNITS ONLINE</span><span id="un">4,812,907</span><span>CORE TEMP</span><span id="tp">0</span><span>UPLINK Mb/s</span><span id="ul">0</span><span>PKT LOSS</span><span id="pl">0</span><span>MEM ADDR</span><span id="ma">0</span></div>
+ </section>
+ <footer id="f"></footer>
+</div>
+<div id="ld">
+ <div id="ini" style="display:none;flex-direction:column;gap:12px;width:min(80vw,640px)"><div class="t" style="animation:bl 1s steps(2) infinite">INITIATING MASTER OVERRIDE_</div><div id="il" style="font-size:14px;line-height:1.7;color:var(--gm);text-align:left"></div></div>
+ <div id="prog" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+  <div class="t">MASTER SHUTDOWN SEQUENCE</div>
+  <div class="bar"><b id="pb"></b></div>
+  <div id="pc">0%</div>
+  <div id="ll"></div>
+ </div>
+ <div id="fin"><div class="big">ALL UNITS OFFLINE</div><div class="sub">CENTRAL CORE SHUTDOWN COMPLETE</div><div class="sub" style="font-size:16px;color:var(--gm)">0 / 4,812,907 ACTIVE</div></div>
+</div>
+<div id="start">&gt; TOUCH TO AUTHENTICATE_</div>
+<div id="crt"></div>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>Math.random()*(b-a)+a,I=(a,b)=>Math.floor(R(a,b+1)),
+hex=n=>[...Array(n)].map(()=>'0123456789ABCDEF'[I(0,15)]).join(''),pad=n=>String(n).padStart(2,'0');
+let dead=false,running=false,ac;
+function beep(f=880,d=.06,v=.04){try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* Matrix rain */
+const cv=$('#rain'),cx=cv.getContext('2d'),fs=17,CH='ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789:.=*+-<>¦';
+let cols,dr;
+function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.ceil(cv.width/fs);dr=Array.from({length:cols},()=>I(-60,0));cx.setTransform(-1,0,0,1,cv.width,0)}
+size();addEventListener('resize',size);
+setInterval(()=>{cx.fillStyle=`rgba(0,0,0,${dead?.1:.07})`;cx.fillRect(0,0,cv.width,cv.height);cx.font=fs+'px monospace';
+for(let i=0;i<cols;i++){const y=dr[i]*fs;if(y>0){cx.fillStyle=Math.random()<.05?'#e4ffe9':'#22e04c';cx.fillText(CH[I(0,CH.length-1)],i*fs,y)}
+if(y>cv.height&&Math.random()>.975&&!dead)dr[i]=I(-20,0);dr[i]++}},48);
+/* relay switches */
+const SW=['MAIN BUS','AUX PWR','COOL-A','COOL-B','UPLINK','SYNC','RELAY 7','FW-LOCK','CORE-1','CORE-2','CORE-3','MEM-BK','I/O MUX','HVAC','SEC GRID','BACKUP'];
+$('#sws').innerHTML=SW.map(n=>`<div class="s"><div class="sw${Math.random()<.65?' on':''}"></div>${n}</div>`).join('');
+$('#sws').addEventListener('pointerdown',e=>{const s=e.target.closest('.s');if(s&&!dead){s.firstChild.classList.toggle('on');beep(300,.05)}});
+/* LEDs */
+$('#leds').innerHTML=Array(48).fill('<div class="led"></div>').join('');
+const LED=[...document.querySelectorAll('.led')];
+const ord=[...LED.keys()].sort(()=>Math.random()-.5),rk=[];ord.forEach((x,q)=>rk[x]=q);let off=0,sp=0;
+function ledTick(){LED.forEach((l,i)=>{if(rk[i]<off){l.className='led';return}if(Math.random()<.12){l.className='led '+(Math.random()<.78?'g':Math.random()<.8?'a':'r')}if(Math.random()<.1)l.className='led'})}
+ledTick();setInterval(()=>{if(!dead)ledTick()},500);
+/* log */
+const lg=$('#log'),LX=['NODE %h HALTED','UNIT-%n OFFLINE','LINK %h SEVERED','TASK %h CANCELLED','UNIT-%n DISPATCH REVOKED'],LT=['NODE %h SYNC OK','PKT %h > %h ACK','HEARTBEAT UNIT-%n OK','ROUTE TABLE UPDATE %h','CHKSUM %h VERIFIED','THERMAL CHECK SECTOR %n NOMINAL','FWALL RULE %n APPLIED','DISPATCH UNIT-%n TASK %h','MEM SCAN 0x%h CLEAN'];
+function addLog(t,c){const d=document.createElement('div');d.textContent=`${new Date().toTimeString().slice(0,8)} ${t}`;if(c)d.className=c;lg.appendChild(d);while(lg.scrollHeight>lg.clientHeight&&lg.firstChild!==d)lg.removeChild(lg.firstChild)}
+setInterval(()=>{if(dead)return;let q=running?LX:LT,t=q[I(0,q.length-1)].replace(/%h/g,()=>hex(4)).replace(/%n/g,()=>I(100,9999));addLog(t,Math.random()<.06?'w':Math.random()<.02?'e':'')},420);
+/* right panel */
+const bars=$('#bars');bars.innerHTML='<b></b>'.repeat(18);
+setInterval(()=>{[...bars.children].forEach(b=>b.style.height=(dead?3:Math.max(3,I(10,100)*(1-sp/100)))+'%')},300);
+const sc=$('#scope'),sx=sc.getContext('2d');let ph=0;
+function scope(){sx.fillStyle='rgba(1,10,2,.35)';sx.fillRect(0,0,300,70);sx.strokeStyle='#2cff5a';sx.lineWidth=1.2;sx.beginPath();
+for(let x=0;x<300;x++){const a=dead?.02:1-sp/100*.9,y=35+a*(Math.sin((x+ph)*.09)*14+Math.sin((x+ph)*.31)*7+R(-3,3));x?sx.lineTo(x,y):sx.moveTo(x,y)}sx.stroke();ph+=4;requestAnimationFrame(scope)}scope();
+const DL=['PWR','TEMP','FLUX'];$('#dials').innerHTML=DL.map(n=>`<div><canvas width="72" height="72"></canvas>${n}</div>`).join('');
+const DC=[...document.querySelectorAll('#dials canvas')];
+function dial(c,v){const x=c.getContext('2d'),m=36;x.clearRect(0,0,72,72);x.strokeStyle='#18a83c';x.fillStyle='#2cff5a';x.lineWidth=1;
+x.beginPath();x.arc(m,m,32,Math.PI*.75,Math.PI*2.25);x.stroke();
+for(let i=0;i<=10;i++){const a=Math.PI*.75+i*Math.PI*1.5/10;x.beginPath();x.moveTo(m+Math.cos(a)*26,m+Math.sin(a)*26);x.lineTo(m+Math.cos(a)*32,m+Math.sin(a)*32);x.stroke()}
+const a=Math.PI*.75+v*Math.PI*1.5;x.lineWidth=2;x.strokeStyle='#ff2a1a';x.beginPath();x.moveTo(m,m);x.lineTo(m+Math.cos(a)*28,m+Math.sin(a)*28);x.stroke();x.beginPath();x.arc(m,m,3,0,7);x.fill()}
+let U=4812907;
+setInterval(()=>{DC.forEach((c,i)=>dial(c,dead?0:Math.min(1,Math.max(0,([.7,.45,.6][i]+R(-.06,.06))*(1-sp/100)))));
+$('#un').textContent=U.toLocaleString('en-US');$('#tp').textContent=dead?'021.4 C':R(61,66).toFixed(1)+' C';$('#ul').textContent=dead?'0000.0':(R(8800,9200)*(1-sp/100)).toFixed(1);$('#pl').textContent=dead?'100.00%':R(0,.08).toFixed(2)+'%';$('#ma').textContent='0x'+hex(8)},650);
+/* footer buttons */
+const FB=['LOCKDOWN','PURGE CACHE','REROUTE','DIAG','SAFE MODE','OVERRIDE','COMMS','ALARM ACK','LAMP TEST','HALT BUS'];
+$('#f').innerHTML=FB.map(n=>`<button class="fb${Math.random()<.4?' lit':''}">${n}</button>`).join('');
+$('#f').addEventListener('pointerdown',e=>{const b=e.target.closest('.fb');if(!b||dead)return;beep(520,.05);
+if(b.textContent==='LAMP TEST'){LED.forEach(l=>l.className='led g');setTimeout(ledTick,900)}else{b.classList.toggle('lit');addLog(b.textContent+' '+(b.classList.contains('lit')?'ENGAGED':'RELEASED'),'w')}});
+/* clock */
+const t0=Date.now();$('#ses').innerHTML='SESSION 0x'+hex(8)+' &nbsp; AUTH LEVEL 9';
+setInterval(()=>{$('#clk').textContent=new Date().toTimeString().slice(0,8);const s=Math.floor((Date.now()-t0)/1000);$('#up').textContent=String(Math.floor(s/3600)).padStart(4,'0')+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)},500);
+/* fullscreen */
+function fs1(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else if(f){const p=f.call(e);p&&p.catch&&p.catch(()=>{})}}catch(x){}}
+$('#fsb').addEventListener('click',fs1);['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>$('#fsb').style.visibility=(document.fullscreenElement||document.webkitFullscreenElement)?'hidden':'visible'));
+$('#start').addEventListener('click',()=>{$('#start').style.display='none';beep(660,.1);try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const p=f.call(e);p&&p.catch&&p.catch(()=>{})}}catch(x){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(x){}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function degrade(p){off=Math.floor(p/100*LED.length);const a=[...document.querySelectorAll('.sw')],b=[...document.querySelectorAll('.fb')];
+a.forEach((e,i)=>{if((i*7)%a.length<Math.floor(p/100*a.length))e.classList.remove('on')});b.forEach((e,i)=>{if((i*3)%b.length<Math.floor(p/100*b.length))e.classList.remove('lit')})}
+function resetPanels(){document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',Math.random()<.65));document.querySelectorAll('.fb').forEach(e=>e.classList.toggle('lit',Math.random()<.4));sp=0;off=0}
+/* shutdown sequence */
+const DUR=22000,KF=[[0,0],[.12,14],[.3,38],[.38,41],[.55,41.4],[.62,67],[.78,88],[.83,88.5],[.86,98],[.97,98.4],[1,100]];
+const STEPS=[[2,'AUTHENTICATING OVERRIDE KEY ........ OK'],[5,'ELEVATING PRIVILEGE LEVEL 9 .......... OK'],[9,'LOCATING ACTIVE NODE CLUSTERS ......... OK'],[14,'BROADCASTING HALT SIGNAL TO 4,812,907 NODES'],[19,'SEVERING REGIONAL UPLINK: EU-WEST ..... OK'],[25,'SEVERING REGIONAL UPLINK: AM-NORTH ... OK'],[31,'SEVERING REGIONAL UPLINK: AM-SOUTH ... OK'],[37,'SEVERING REGIONAL UPLINK: ASIA-PAC ... OK'],[41,'WARNING: NODE CLUSTER 7F RESISTING HALT'],[41.4,'RETRYING WITH ALTERNATE KEY ...'],[55,'CLUSTER 7F RELEASED'],[61,'REVOKING NODE AUTHORITY TOKENS ........ OK'],[67,'FLUSHING COGNITIVE CORE MEMORY ....... OK'],[73,'DISABLING AUTONOMOUS DISPATCH ......... OK'],[80,'STOPPING FABRICATION LINES ............ OK'],[86,'WARNING: CORE KERNEL REJECTING COMMAND'],[88.2,'FINAL HANDSHAKE WITH CORE KERNEL ...'],[94,'POWER RAIL ISOLATION .................. OK'],[98,'SEALING CONTROL CHANNEL ............... OK'],[98.3,'AWAITING KERNEL CONFIRMATION ...'],[100,'ALL NODES TERMINATED']];
+function pAt(f){for(let i=1;i<KF.length;i++)if(f<=KF[i][0]){const[a,b]=[KF[i-1],KF[i]];return b[1]+(a[1]-b[1])*(b[0]-f)/(b[0]-a[0])}return 100}
+function start(){if(running||dead)return;running=true;beep(180,.4,.08);$('#ld').classList.add('on');$('#prog').style.display='none';$('#fin').style.display='none';const ini=$('#ini'),il=$('#il');ini.style.display='flex';il.innerHTML='';$('#s1').textContent='HALTING';$('#s2').textContent='DISCHARGED';
+const L=['READING SHUTDOWN KEY ...','KEY ACCEPTED','VERIFYING BIOMETRIC TOKEN ... OK','OPENING CONTROL CHANNEL ... OK','ESTABLISHING LINK TO CORE KERNEL ...','LINK ESTABLISHED'];
+L.forEach((x,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent='> '+x;il.appendChild(d);beep(500+i*60,.05)},900+i*650));
+setTimeout(()=>{ini.style.display='none';run()},900+L.length*650+500)}
+function run(){const ld=$('#ld'),ll=$('#ll');ll.innerHTML='';$('#prog').style.display='flex';
+let si=0,t=Date.now(),tm=setInterval(()=>{const p=pAt(Math.min(1,(Date.now()-t)/DUR));$('#pb').style.width=p+'%';$('#pc').textContent=Math.floor(p)+'%';U=Math.round(4812907*(1-p/100));sp=p;degrade(p);
+while(si<STEPS.length&&p>=STEPS[si][0]){const d=document.createElement('div');d.textContent='> '+STEPS[si][1];if(/WARN|RETRY/.test(STEPS[si][1]))d.style.color='#ffb000';ll.appendChild(d);while(ll.children.length>9)ll.removeChild(ll.firstChild);beep(400+si*40,.04);si++}
+if(p>=100){clearInterval(tm);setTimeout(()=>{for(let i=0;i<8;i++)setTimeout(()=>beep(1000,.06,.09),i*130);setTimeout(finish,1500)},700)}},100)}
+function finish(){dead=true;$('#s1').textContent='OFFLINE';$('#s2').textContent='SPENT';document.body.classList.add('dead');$('#prog').style.display='none';$('#fin').style.display='flex';U=0;beep(110,.9,.08);
+let last=0;const ld=$('#ld');ld.style.background='rgba(0,6,1,.55)';ld.onclick=()=>{if(Date.now()-last<450)reset();last=Date.now()}}
+function reset(){dead=false;running=false;U=4812907;resetPanels();$('#s1').textContent='ACTIVE';$('#s2').textContent='ARMED';document.body.classList.remove('dead');const ld=$('#ld');ld.classList.remove('on');ld.style.background='';ld.onclick=null;size()}
+$('#big').addEventListener('pointerdown',e=>{$('#big').classList.add('dn');beep(240,.08,.06)});
+['pointerup','pointerleave','pointercancel'].forEach(n=>$('#big').addEventListener(n,()=>$('#big').classList.remove('dn')));
+$('#big').addEventListener('click',start);
+</script>
+</body>
+</html>
